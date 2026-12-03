@@ -62,14 +62,32 @@ public class Forest implements Drawing {
 	
 	// Najveća dužina debla za stablo u tački p, tako da krošnje (poluprečnika 2s) ostanu na razmaku gap.
 	double getMaxSize(Vector p) {
-		
-		return 0;
+		double m = S_MAX;
+		for (Tree t : trees) {
+			m = Math.min(m, (p.distanceTo(t.pos) - gap - 2 * t.s) / 2);
+		}
+		return m;
 	}
 	
 	
 	void generateForest() {
 		trees = new ArrayList<>();
+		int nFails = 0;
 		
+		while (nFails < maxFails) {
+			Vector p = xy(
+					-350 + 700 * rng.nextDouble(),
+					-350 + 500 * rng.nextDouble()
+			);
+			double s = getMaxSize(p);
+			
+			if (s >= S_MIN) {
+				trees.add(new Tree(p, s, 30 * (rng.nextDouble() - 0.5)));
+				nFails = 0;
+			} else {
+				nFails++;
+			}
+		}
 		
 		// Sortiramo od najdaljih (veće y) ka najbližim, da bliža stabla prekriju dalja.
 		trees.sort((a, b) -> Double.compare(b.pos.y(), a.pos.y()));
@@ -84,11 +102,14 @@ public class Forest implements Drawing {
 	
 	// Grana dužine len, koja počinje u koordinatnom početku i raste naviše.
 	void drawBranch(View view, Tree tree, int level, double len) {
-		
+		view.setStroke(Color.hsb(25, 0.6, 0.35));
+		view.setLineWidth(Math.max(1, 0.18 * len));
+		view.strokeLineSegment(ZERO, xy(0, len));
 		
 		if (level == nLevels - 1) {
 			// List na vrhu poslednje grane
-			
+			view.setFill(Color.hsb(leafHue + tree.hueShift, 0.7, 0.8));
+			view.fillCircleCentered(xy(0, len), Math.max(2, 0.5 * len));
 			return;
 		}
 		
@@ -96,7 +117,10 @@ public class Forest implements Drawing {
 			view.stateStore();
 			
 			// Grana se rotira oko svog podnožja, pa pomera na vrh roditelja.
-			
+			view.addTransformation(new Transformation()
+					.rotate(sign * angle)
+					.translate(xy(0, len)));
+			drawBranch(view, tree, level + 1, len * k);
 			
 			view.stateRestore();
 		}
@@ -108,11 +132,15 @@ public class Forest implements Drawing {
 		DrawingUtils.clear(view, Color.hsb(200, 0.3, 0.95));
 		
 		// Tlo
+		view.setFill(Color.hsb(100, 0.5, 0.55));
+		view.fillBox(xy(-400, -400), xy(800, 600));
 		
+		view.setLineCap(StrokeLineCap.ROUND);
 		
 		for (Tree tree : trees) {
 			view.stateStore();
-			
+			view.addTransformation(Transformation.translation(tree.pos));
+			drawBranch(view, tree, 0, tree.s);
 			view.stateRestore();
 		}
 	}
