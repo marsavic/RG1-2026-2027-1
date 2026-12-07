@@ -77,11 +77,11 @@ public class AnimationCurves implements Drawing {
 		return x;
 	}
 	
-	double fEaseInOutQuadratic(double x) { // SmoothStep
+	double fSmoothstep(double x) { // Polinom 3. stepena
 		return x * x * (3 - 2*x);
 	}
 	
-	double fEaseInOutQubic(double x) { // SmootherStep
+	double fSmootherstep(double x) { // Polinom 5. stepena
 		return x * x * x * (x * (x * 6 - 15) + 10);
 	}
 	
@@ -122,8 +122,8 @@ public class AnimationCurves implements Drawing {
 	
 	DoubleUnaryOperator[] functions = new DoubleUnaryOperator[] {
 			this::fLinear,
-			this::fEaseInOutQuadratic,
-			this::fEaseInOutQubic,
+			this::fSmoothstep,
+			this::fSmootherstep,
 			this::fEaseInQuadratic,
 			this::fEaseOutQuadratic,
 			this::fEaseOutBack,
@@ -133,8 +133,8 @@ public class AnimationCurves implements Drawing {
 
 	String[] descriptions = new String[] {
 			"Linear",
-			"EaseInOut quadratic (smoothstep)",
-			"EaseInOut qubic (smootherstep)",
+			"EaseInOut smoothstep (cubic)",
+			"EaseInOut smootherstep (quintic)",
 			"EaseIn quadratic",
 			"EaseOut quadratic",
 			"EaseOut back",

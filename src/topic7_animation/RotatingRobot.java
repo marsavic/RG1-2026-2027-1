@@ -76,4 +76,3 @@ public class RotatingRobot implements Drawing {
 		DrawingApplication.launch(600, 600);
 	}
 }
-
