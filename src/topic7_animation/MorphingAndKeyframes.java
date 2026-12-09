@@ -49,17 +49,26 @@ public class MorphingAndKeyframes implements Drawing {
 	
 
 	
-	//double smootherstep(double x) {
+	double smootherstep(double x) {
 		// 6x^5 - 15x^4 + 10x^3
-//		return x * x * x * (x * (x * 6 - 15) + 10);
-	//}
+		return x * x * x * (x * (x * 6 - 15) + 10);
+	}
 
 	
 	@Override
 	public void init() {
 		// Generišemo poligone na slučajan način unutar zadatih granica.
 		
-				
+		polygons = new Vector[maxNKeyframes][maxNVertices];
+		hues = new double[maxNKeyframes];
+
+		for (int k = 0; k < maxNKeyframes; k++) {
+			
+			for (int i = 0; i < maxNVertices; i++) {
+				polygons[k][i] = sampler.randomInBox(Box.pd(fieldP, fieldD));
+			}
+			hues[k] = 360 * Math.random();
+		}		
 	}
 	
 	
@@ -68,12 +77,42 @@ public class MorphingAndKeyframes implements Drawing {
 		DrawingUtils.clear(view, Color.hsb(0, 0, 0.2));
 	
 		if (showKeyframes) {
-						
+			view.setLineDashes(4);                          // Isprekidana linija, crtice i razmaci su dužine 4.
+			view.setLineCap(StrokeLineCap.BUTT);            // Krajevi linija su ravni.
+			view.setLineJoin(StrokeLineJoin.ROUND);         // Spojevi linija su zaobljeni.
+			view.setLineWidth(1);
+			view.setStroke(Color.hsb(0, 0, 1, 0.2));
+			for (int k = 0; k < nStates; k++) {
+				
+				view.strokePolygon(Polygon.of(polygons[k], nVertices));
+				
+			}			
+		}
+		view.setLineDashes(null); 
+		
+		
+		
+		
+		int k0 = (int)(time / stateDuration) % nStates;
+		int k1 = (k0 + 1) % nStates;
+		
+		double t = (time % stateDuration) / stateDuration;
+		
+		
+		
+		
+		t = smootherstep(t);
+		
+		Vector[] polygon = new Vector[nVertices];
+		for (int i = 0; i < nVertices; i++) {
+			polygon[i] = lerp(polygons[k0][i], polygons[k1][i], t);
 		}
 		
+		Color c0 = Color.hsb(hues[k0], 0.7, 0.7, 0.7); 
+		Color c1 = Color.hsb(hues[k1], 0.7, 0.7, 0.7);
 		
-		//t = smootherstep(t);
-		
+		view.setFill(c0.interpolate(c1, t));
+		view.fillPolygon(polygon);
 		
 	}
 	
