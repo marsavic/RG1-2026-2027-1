@@ -40,10 +40,15 @@ public class Waiting2 implements Drawing {
 		DrawingUtils.clear(view, Color.gray(0.25));
 		
 		// dužina luka u turn-ovima
+		double angleD = 0.5 * (1 + alpha * Numeric.sinT(time * oscillationFrequency));
 		
 		// početak luka u turn-ovima
+		double angleStart = time * rotationalSpeed - angleD/2;
 		
-		
+		view.setStroke(Color.hsb(time * 60, 0.5, 1));
+		view.setLineCap(StrokeLineCap.BUTT);
+		view.setLineWidth(width);
+		view.strokeArcCentered(ZERO, xy(r), angleStart, angleD, ArcType.OPEN);
 	}
 	
 	
@@ -52,6 +57,3 @@ public class Waiting2 implements Drawing {
 	}
 	
 }
-
-
-
