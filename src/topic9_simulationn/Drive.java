@@ -42,11 +42,15 @@ public class Drive implements Drawing {
 		fDrive = drive ? pointer.sub(p).normalizedTo(forceIntensity) : ZERO;
 
 		 // Stavljamo da je trenje proporcionalno brzini (iako to baš nije)
+		 Vector fFriction = v.mul(kFriction);
 		 // Ubrzanje je zbir svih sila podeljen sa masom a = F/m (smatramo da je masa 1)
-		
+		 Vector a = fDrive.add(fFriction);
 		 // p = p + v*dt + 0.5*a*dt^2
+		 p = p.add(v.mul(intervalTick)).add(a.mul(intervalTick*intervalTick/2));
 		 // v = v + a*dt
+		 v = v.add(a.mul(intervalTick));
 		 // t = t + dt
+		 t += intervalTick;
 	}
 	
 	
